@@ -35,13 +35,22 @@ A pipeline is a declaration. All logic lives in blue and is tested.
 | Measure | Now | Destination |
 |---|---|---|
 | reusable workflows in substrate | 111 | 0 |
-| inline `run:` blocks in substrate workflows | 122 | 0 in flows |
+| inline `run:` blocks in substrate workflows | 263 | 0 in flows |
+| inline `run:` blocks in flows workflows | 163 | 0 |
 | actions | 403 | — |
 | actions in blue (`run.b`) | 14 | every action a flow calls |
 | actions in tatara-lisp (`run.tlisp`) | 360 | falls as each is touched |
 | consumer references to substrate | 1751 in ~759 repos | 0 |
 
 Each measure is a ratchet: it can fall, never rise.
+
+The `run:` counts are measured by `tools/inventory.b` and agree with a `yq`
+count of every step's `run` key (2026-12-02). The 122 first written here was
+an undercount. The flows measures, per workflow, are locked in
+`tools/inventory.baseline.tsv`: `blue tools/inventory.b check` and the
+`inventory` workflow fail on a rise, and on a fall the baseline does not yet
+record. `blue tools/inventory.b report` ranks the groups of same-shape runs,
+the work list for phase 2.
 
 ## Phases
 

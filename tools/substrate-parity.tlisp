@@ -53,7 +53,7 @@
 ;; must not be compared. Caught by the gate's first run against itself:
 ;; substrate-parity.yml was reported EXTRA, which is true and is not drift.
 ;; A gate that flags its own existence teaches people to ignore its output.
-(define NATIVE (list "substrate-parity.yml" "flow-standard.yml"))
+(define NATIVE (list "substrate-parity.yml" "flow-standard.yml" "inventory.yml"))
 
 ;; Only files this repo is the home OF. substrate keeps its own CI — the
 ;; selftests, its self-bump, its flakehub publish — and those are deliberately

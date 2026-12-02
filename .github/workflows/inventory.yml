@@ -1,0 +1,23 @@
+name: inventory
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  ratchet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Inventory tests, and the flows held to tools/inventory.baseline.tsv
+        uses: pleme-io/actions/blue-test@main
+        with:
+          paths: tools/inventory.b
+          github-token: ${{ github.token }}

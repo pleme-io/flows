@@ -1,6 +1,6 @@
 (define FLOWS ".github/workflows")
 (define CATALOG "catalog/workflows.lisp")
-(define NATIVE (list "substrate-parity.yml" "flow-standard.yml"))
+(define NATIVE (list "substrate-parity.yml" "flow-standard.yml" "inventory.yml"))
 (define MIN-FLOWS 40)
 
 (define ROUTE "${{ inputs.runner != '' && inputs.runner || (github.event.repository.private && (vars.PRIVATE_BUILDER_RUNNER || 'pleme-private') || 'ubuntu-latest') }}")
