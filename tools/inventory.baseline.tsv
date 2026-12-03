@@ -15,7 +15,8 @@ ansible-collection-upstream-watch.yml	1	3	4	0	0
 auto-release-min.yml	1	1	2	1	0
 auto-release-verify.yml	1	2	12	0	0
 auto-release.yml	1	13	2	9	0
-blue-bidama.yml	0	0	0	2	0
+blue-bidama-release.yml	0	0	15	1	0
+blue-bidama.yml	0	0	0	4	0
 blue-project.yml	0	0	10	0	0
 blue-reuse.yml	0	0	2	0	0
 blue-service-release.yml	0	0	10	0	0
@@ -103,4 +104,4 @@ super-cache-ci-build.yml	1	1	16	0	0
 terraform-provider-publish.yml	2	2	5	0	0
 vendor-image-mirror.yml	3	26	4	0	0
 web3-stack.yml	0	0	6	0	0
-TOTAL	158	1310	498	119	20
+TOTAL	158	1310	513	122	20
