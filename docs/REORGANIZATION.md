@@ -26,7 +26,15 @@ A pipeline is a declaration. All logic lives in blue and is tested.
    overflowed), nix-only Rust and blue delivery, and darwin off are fields of
    the flow catalog. A repo changes them by configuration, never by editing a
    workflow. Canonical rule: blackmatter-pleme `docs/pleme-io-docs/ci-tiers.md`.
-6. **Every condition can be checked.** A job's `if:` uses only the subset
+6. **Every open-source repo releases the same way** (operator, 2026-12-02).
+   The release flows (rust, go, helm, npm, gem, image, ansible, caixa)
+   default to: a scheduled cadence that tags `main` only when it moved since
+   the last tag, the tag pushed with the fleet App's token so the tag's
+   workflows start, and publishing only after the tag's heavy run is green.
+   `main` is ours to move fast; the public only receives versions that passed
+   the heavy tier. A repo gets this by calling the flow; the old
+   release-on-every-push trigger stays as a switch, off.
+7. **Every condition can be checked.** A job's `if:` uses only the subset
    `job-selection-lint` evaluates, and every flow has a cases file. A job that
    no case runs is a red gate.
 
