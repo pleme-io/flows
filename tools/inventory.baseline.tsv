@@ -65,7 +65,7 @@ inventory.yml	0	0	2	0	0
 ios-game-ci.yml	3	3	3	0	0
 mac-autobump-release.yml	0	0	4	0	0
 nix-devshell-cargo-test.yml	3	9	4	0	0
-nix-fleet.yml	0	0	29	0	0
+nix-fleet.yml	2	3	29	0	0
 nix-image-auto-release-slim.yml	0	0	0	1	0
 nix-image-auto-release.yml	10	20	14	1	0
 npm-auto-release.yml	0	0	10	0	0
@@ -103,4 +103,4 @@ super-cache-ci-build.yml	1	1	16	0	0
 terraform-provider-publish.yml	2	2	5	0	0
 vendor-image-mirror.yml	3	26	4	0	0
 web3-stack.yml	0	0	6	0	0
-TOTAL	163	1330	491	119	26
+TOTAL	165	1333	491	119	26
