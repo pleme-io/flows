@@ -3,11 +3,11 @@
 (define NATIVE (list "substrate-parity.yml" "flow-standard.yml" "inventory.yml"))
 (define MIN-FLOWS 40)
 
-(define ROUTE "${{ inputs.runner != '' && inputs.runner || (github.event.repository.private && (vars.PRIVATE_BUILDER_RUNNER || 'pleme-private') || 'ubuntu-latest') }}")
+(define ROUTE "${{ inputs.runner != '' && inputs.runner || (github.event.repository.private && (vars.PRIVATE_BUILDER_RUNNER || 'pleme-private') || (github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.RUNNER_PUBLIC_DEFAULT || 'pleme-public-org')) }}")
 
 (define RUNNER-INPUT
   (list "      runner:"
-        "        description: \"Runner label. Empty routes by caller visibility: a private caller to vars.PRIVATE_BUILDER_RUNNER or pleme-private, a public caller to ubuntu-latest.\""
+        "        description: \"Runner label. Empty routes by caller visibility: a private caller to vars.PRIVATE_BUILDER_RUNNER or pleme-private, a trusted public caller to vars.RUNNER_PUBLIC_DEFAULT or pleme-public-org, a fork head to ubuntu-latest.\""
         "        type: string"
         "        default: \"\""))
 
@@ -23,16 +23,16 @@
     (list "esteira-rio-release.yml" "${{ inputs.runner }}" "platform pin: rio")
     (list "mac-autobump-release.yml" "${{ inputs.runner }}" "platform pin: rio")
     (list "ios-game-ci.yml" "${{ inputs.runner }}" "platform pin: macos")
-    (list "blue-service-release.yml" "${{ inputs.runner-labels != '' && fromJSON(inputs.runner-labels) || (github.event.repository.private && (vars.PRIVATE_BUILDER_RUNNER || 'pleme-private') || 'ubuntu-latest') }}" "a label array, then the route")
-    (list "gem-auto-bump.yml" "${{ inputs.runner-labels != '' && fromJSON(inputs.runner-labels) || (github.event.repository.private && (vars.PRIVATE_BUILDER_RUNNER || 'pleme-private') || 'ubuntu-latest') }}" "a label array, then the route")
-    (list "gem-ci.yml" "${{ inputs.runner-labels != '' && fromJSON(inputs.runner-labels) || (github.event.repository.private && (vars.PRIVATE_BUILDER_RUNNER || 'pleme-private') || 'ubuntu-latest') }}" "a label array, then the route")
+    (list "blue-service-release.yml" "${{ inputs.runner-labels != '' && fromJSON(inputs.runner-labels) || (github.event.repository.private && (vars.PRIVATE_BUILDER_RUNNER || 'pleme-private') || (github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.RUNNER_PUBLIC_DEFAULT || 'pleme-public-org')) }}" "a label array, then the route")
+    (list "gem-auto-bump.yml" "${{ inputs.runner-labels != '' && fromJSON(inputs.runner-labels) || (github.event.repository.private && (vars.PRIVATE_BUILDER_RUNNER || 'pleme-private') || (github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.RUNNER_PUBLIC_DEFAULT || 'pleme-public-org')) }}" "a label array, then the route")
+    (list "gem-ci.yml" "${{ inputs.runner-labels != '' && fromJSON(inputs.runner-labels) || (github.event.repository.private && (vars.PRIVATE_BUILDER_RUNNER || 'pleme-private') || (github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.RUNNER_PUBLIC_DEFAULT || 'pleme-public-org')) }}" "a label array, then the route")
     (list "nix-fleet.yml" "${{ fromJSON(inputs.runner-labels) }}" "a label array")
     (list "nix-fleet.yml" "${{ fromJSON(inputs.eval-runner-labels != '' && inputs.eval-runner-labels || inputs.runner-labels) }}" "a label array")
     (list "super-cache-ci-build.yml" "${{ fromJSON(inputs.runner) }}" "a label array")
     (list "blue-project.yml" "${{ fromJSON(inputs.runner-labels) }}" "a label array")
     (list "engenho-delivery.yml" "${{ fromJSON(inputs.first-runner-labels) }}" "a label array: the first stage builds on its own node")
     (list "engenho-delivery.yml" "${{ fromJSON(inputs.second-runner-labels) }}" "a label array: the second stage builds on its own node")
-    (list "super-cache-ci-build-matrix.yml" "${{ inputs.discover-runner != '' && inputs.discover-runner || (github.event.repository.private && (vars.PRIVATE_BUILDER_RUNNER || 'pleme-private') || 'ubuntu-latest') }}" "the discover job takes its own runner, then the route")
+    (list "super-cache-ci-build-matrix.yml" "${{ inputs.discover-runner != '' && inputs.discover-runner || (github.event.repository.private && (vars.PRIVATE_BUILDER_RUNNER || 'pleme-private') || (github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.RUNNER_PUBLIC_DEFAULT || 'pleme-public-org')) }}" "the discover job takes its own runner, then the route")
     (list "hardened-image-pipeline.yml" "${{ fromJSON(inputs.spec).runner }}" "the runner comes from the image spec")
     (list "runner-resolve.yml" ">-" "the resolver itself: its own output routes every other job, so it cannot route by a needs output")))
 
