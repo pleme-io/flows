@@ -11,8 +11,12 @@ permissions:
   contents: read
 
 jobs:
+  resolve:
+    uses: pleme-io/substrate/.github/workflows/runner-resolve.yml@main
+
   ratchet:
-    runs-on: ubuntu-latest
+    needs: resolve
+    runs-on: ${{ needs.resolve.outputs.runner }}
     steps:
       - uses: actions/checkout@v4
 
