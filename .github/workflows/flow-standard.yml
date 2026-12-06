@@ -24,3 +24,23 @@ jobs:
         uses: pleme-io/actions/tatara-script@main
         with:
           script-file: tools/flow-standard.tlisp
+
+      - name: Check out substrate's wiring checker
+        uses: actions/checkout@v4
+        with:
+          repository: pleme-io/substrate
+          path: substrate
+          sparse-checkout: |
+            tools/workflow-wiring.tlisp
+          sparse-checkout-cone-mode: false
+
+      - name: Check every flow's wiring and its PLEME_CI gate
+        uses: pleme-io/actions/tatara-script@main
+        with:
+          script-file: substrate/tools/workflow-wiring.tlisp
+
+      - name: Check every case table, with the switch on, unset and allowlisted
+        uses: pleme-io/actions/job-selection-lint@main
+        with:
+          workflow-dir: .github/workflows
+          fail-on-violation: "true"
