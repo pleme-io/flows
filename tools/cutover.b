@@ -6,11 +6,19 @@ OLD = "pleme-io/substrate/.github/workflows/"
 NEW = "pleme-io/flows/.github/workflows/"
 SELF = %w[substrate flows]
 
+@doc """
+call_line?: Whether a line calls a workflow at its old home.
+
+    call_line?("run: make") #=> false
+"""
 def call_line?(line)
   t = trim(line)
   includes(line, OLD) and (starts_with(t, "uses:") or starts_with(t, "- uses:"))
 end
 
+@doc """
+target: The workflow a line calls and the ref it asks for, which is empty when there is none.
+"""
 def target(line)
   rest_of = after_first(line, OLD)
   if includes(rest_of, "@")
@@ -22,12 +30,21 @@ def target(line)
   end
 end
 
+@doc """
+flow?: Whether the new home holds a workflow others can call by that name.
+"""
 def flow?(flows, name)
   p = "#{flows}/.github/workflows/#{name}"
   path_exists(p) and
     includes(read_file(p), join_lines(["", "  workflow_call:"]))
 end
 
+@doc """
+repo_of: The repository a workflow file is in.
+
+    repo_of("a/.github/workflows/ci.yml") #=> "a"
+    repo_of(".github/workflows/ci.yml") #=> ".github"
+"""
 def repo_of(path)
   if starts_with(path, ".github/")
     ".github"
@@ -36,6 +53,9 @@ def repo_of(path)
   end
 end
 
+@doc """
+status: Whether a call can move: ok, ours to leave alone, without a ref, or missing at the new home.
+"""
 def status(flows, repo, name, ref)
   if contains(SELF, repo)
     "self"
@@ -48,6 +68,9 @@ def status(flows, repo, name, ref)
   end
 end
 
+@doc """
+workflow_files: Every workflow file of a root and of the repositories under it. It refuses an absolute root, where the search would find nothing.
+"""
 def workflow_files(root)
   if starts_with(root, "/")
     raise(
@@ -69,6 +92,9 @@ def workflow_files(root)
   )
 end
 
+@doc """
+scan_line: One call as a row of the ledger, with the line as it should read.
+"""
 def scan_line(flows, path, repo, n, line)
   t = target(line)
   name = first(t)
@@ -82,6 +108,9 @@ def scan_line(flows, path, repo, n, line)
   {row: "#{repo}\t#{path}\t#{n}\t#{name}\t#{ref}\t#{st}", line: new_line}
 end
 
+@doc """
+scan_lines: Every call of a file as rows, with all its lines as they should read.
+"""
 def scan_lines(flows, path, repo, lines, n, rows, out)
   if is_empty(lines)
     [reverse(rows), reverse(out)]
@@ -104,6 +133,9 @@ def scan_lines(flows, path, repo, lines, n, rows, out)
   end
 end
 
+@doc """
+scan_file: The rows of one file, which is rewritten only when asked.
+"""
 def scan_file(flows, write, path)
   old = read_file(path)
   res = scan_lines(
@@ -122,6 +154,9 @@ def scan_file(flows, write, path)
   first(res)
 end
 
+@doc """
+local: Reads or rewrites every workflow under the roots and writes the ledger. It exits 3 when it found no file, since that is a blind run and not a clean one.
+"""
 def local(mode, flows, out, roots)
   write = mode == "write"
   files = reduce((acc, r) -> append(acc, workflow_files(r)), [], roots)
@@ -156,14 +191,25 @@ MESSAGE = join_lines(
   ]
 )
 
+@doc """
+git: A git command's whole result in a directory.
+"""
 def git(dir, args)
   exec_capture("git", "-C", dir, *args)
 end
 
+@doc """
+git_ok: Whether a git command succeeded.
+"""
 def git_ok(dir, args)
   status_of(git(dir, args)) == 0
 end
 
+@doc """
+repo_dir: The directory of the repository a workflow file is in.
+
+    repo_dir("a/.github/workflows/ci.yml") #=> "a"
+"""
 def repo_dir(path)
   if starts_with(path, ".github/")
     "."
@@ -172,6 +218,9 @@ def repo_dir(path)
   end
 end
 
+@doc """
+ready: Whether a checkout is clean and level with its main, or the first reason it is not.
+"""
 def ready(dir)
   clean = trim(stdout_of(git(dir, %w[status --porcelain]))) == ""
   on_main = trim(stdout_of(git(dir, %w[rev-parse --abbrev-ref HEAD]))) == "main"
@@ -188,6 +237,9 @@ def ready(dir)
   end
 end
 
+@doc """
+push_repo: Rewrites, commits and pushes one repository's calls, and says how that ended. A checkout that is not ready is left alone.
+"""
 def push_repo(flows, dir, files)
   r = ready(dir)
   if r != "ready"
@@ -222,6 +274,9 @@ def push_repo(flows, dir, files)
   end
 end
 
+@doc """
+push: Does that for every repository that calls the old home, and writes the ledger.
+"""
 def push(flows, out, roots)
   files = reduce((acc, r) -> append(acc, workflow_files(r)), [], roots)
   calls = filter((f) -> includes(read_file(f), OLD), files)
@@ -250,10 +305,18 @@ def push(flows, out, roots)
   )
 end
 
+@doc """
+size_of: How many things a list holds.
+
+    size_of([1, 2]) #=> 2
+"""
 def size_of(xs)
   reduce((acc, _x) -> acc + 1, 0, xs)
 end
 
+@doc """
+search_page: One page of GitHub's search for a workflow's callers. A search that fails raises, since it saw nothing.
+"""
 def search_page(name, page)
   r = exec_capture(
     "gh",
@@ -276,6 +339,9 @@ def search_page(name, page)
   filter((l) -> trim(l) != "", split(stdout_of(r), line_break))
 end
 
+@doc """
+search_all: Every page of that search, seven seconds apart to stay within GitHub's limit.
+"""
 def search_all(name, page, acc)
   sleep(7)
   rows = search_page(name, page)
@@ -287,6 +353,9 @@ def search_all(name, page, acc)
   end
 end
 
+@doc """
+search: Every caller of every workflow on GitHub, as a ledger.
+"""
 def search(flows, out)
   names = map(
     (p) -> path_basename(p),

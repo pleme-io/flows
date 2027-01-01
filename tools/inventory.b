@@ -83,14 +83,27 @@ def opens_block?(t)
   includes(t, ": ") and scalar_head?(value_of(t))
 end
 
+@doc """
+comment?: Whether a line is a comment.
+
+    comment?("  # a") #=> true
+"""
 def comment?(line)
   starts_with(trim(line), "#")
 end
 
+@doc """
+blank?: Whether a line is empty.
+
+    blank?("  ") #=> true
+"""
 def blank?(line)
   trim(line) == ""
 end
 
+@doc """
+run_of: One shell step: where it is, how long, and its shape for comparing.
+"""
 def run_of(workflow, line, body)
   {
     workflow:,
@@ -101,6 +114,11 @@ def run_of(workflow, line, body)
   }
 end
 
+@doc """
+closed: The state with its open block ended and, when it was a shell step, kept.
+
+    closed({block: nil}) #=> {block: nil}
+"""
 def closed(state)
   b = state[:block]
   if b.nil?
@@ -119,15 +137,26 @@ def closed(state)
   end
 end
 
+@doc """
+inside?: Whether a line still belongs to the open block.
+
+    inside?({block: nil}, "a") #=> false
+"""
 def inside?(state, line)
   b = state[:block]
   b != nil and (blank?(line) or leading_spaces(line) > b[:indent])
 end
 
+@doc """
+opened: The state with a block begun at a line.
+"""
 def opened(state, n, line, run)
   assoc(state, :block, {indent: leading_spaces(line), line: n, run:, body: []})
 end
 
+@doc """
+plain_line: The state after a line outside every block.
+"""
 def plain_line(state, n, line)
   t = key_text(line)
   if comment?(line) or blank?(line)
@@ -149,6 +178,9 @@ def plain_line(state, n, line)
   end
 end
 
+@doc """
+step: The state after one more line.
+"""
 def step(state, pair)
   n = pair[0] + 1
   line = pair[1]
@@ -239,6 +271,9 @@ def alike(x, y)
   end
 end
 
+@doc """
+placed: The groups with one more shell step, in the first group it is nearly alike or in one of its own.
+"""
 def placed(groups, r)
   hit = find_first(
     (p) -> alike(p[1][:rep][:shape], r[:shape]) >= NEAR,
@@ -260,10 +295,20 @@ def grouped(runs)
   reduce(placed, [], runs)
 end
 
+@doc """
+copies: How many steps a group holds.
+
+    copies({members: [1, 2]}) #=> 2
+"""
 def copies(g)
   length(g[:members])
 end
 
+@doc """
+group_lines: How many lines a group's steps have together.
+
+    group_lines({members: [{lines: 2}, {lines: 3}]}) #=> 5
+"""
 def group_lines(g)
   reduce((acc, r) -> acc + r[:lines], 0, g[:members])
 end
@@ -303,10 +348,20 @@ def what(body)
   end
 end
 
+@doc """
+action_call?: Whether a call is to an action, not to a workflow.
+
+    action_call?("actions/checkout@v4") #=> true
+"""
 def action_call?(u)
   not includes(u, ".github/workflows/")
 end
 
+@doc """
+at: Where a step is, as a person finds it.
+
+    at({workflow: "a.yml", line: 3}) #=> "a.yml:3"
+"""
 def at(r)
   "#{r[:workflow]}:#{r[:line]}"
 end
@@ -331,6 +386,9 @@ def measured(scans, groups)
   )
 end
 
+@doc """
+total: Every measure added up over the workflows.
+"""
 def total(rows)
   reduce(
     (acc, k) -> assoc(acc, k, reduce((n, r) -> n + get(r, k), 0, rows)),
@@ -339,6 +397,9 @@ def total(rows)
   )
 end
 
+@doc """
+scans_of: What each workflow of a directory holds.
+"""
 def scans_of(dir)
   map(
     (p) -> scan(path_basename(p), read_file(p)),
@@ -357,6 +418,11 @@ def inventory(dir)
   {scans:, groups:, rows: append(rows, [total(rows)])}
 end
 
+@doc """
+tab_row: Cells as one line with tabs between them.
+
+    tab_row(["a", 1]) #=> "a\t1"
+"""
 def tab_row(cells)
   join(map(to_s, cells), "\t")
 end
@@ -399,6 +465,9 @@ def parsed(text)
   )
 end
 
+@doc """
+held: What one measure did against the baseline: a line when it rose or fell, nothing when it held.
+"""
 def held(base, r, m)
   was = if base.nil?
     0
@@ -439,6 +508,9 @@ def ratchet(rows, baseline)
   )
 end
 
+@doc """
+where: The workflows a group's steps are in, with how many in each.
+"""
 def where(g)
   counts = frequencies(map((r) -> r[:workflow], g[:members]))
   join(
@@ -485,6 +557,9 @@ def report_lines(inv, top)
   )
 end
 
+@doc """
+arg: An argument by its place, or a default.
+"""
 def arg(i, default)
   if length(argv) > i
     argv[i]
@@ -493,6 +568,9 @@ def arg(i, default)
   end
 end
 
+@doc """
+main: Reports the shell in the workflows, writes the baseline, or checks against it and exits 1 on a difference.
+"""
 def main()
   mode = arg(0, "report")
   dir = arg(1, WORKFLOWS)
