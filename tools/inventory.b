@@ -43,14 +43,29 @@ use(
 
 use("retsu", %i[enumerate find_first is_empty update_at])
 
+@doc """
+WORKFLOWS: The directory of the workflows.
+"""
 WORKFLOWS = ".github/workflows"
 
+@doc """
+BASELINE: The file of the recorded measures.
+"""
 BASELINE = "tools/inventory.baseline.tsv"
 
+@doc """
+NEAR: How alike two steps must be to count as one.
+"""
 NEAR = 0.8
 
+@doc """
+MEASURES: What is measured of each workflow.
+"""
 MEASURES = %i[runs run_lines uses_action uses_workflow grouped_runs]
 
+@doc """
+RATCHETED: The measures that may only fall.
+"""
 RATCHETED = %i[runs run_lines grouped_runs]
 
 @doc """
@@ -597,6 +612,9 @@ def main()
   end
 end
 
+@doc """
+FIXTURE: A small workflow for the tests.
+"""
 FIXTURE = unlines(
   [
     "jobs:",

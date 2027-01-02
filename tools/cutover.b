@@ -2,8 +2,19 @@ use("moji", %i[after_first before_first includes starts_with trim])
 use("retsu", %i[contains first is_empty rest])
 use("shisutemu", %i[status_of stdout_of])
 
+@doc """
+OLD: The address the workflows had.
+"""
 OLD = "pleme-io/substrate/.github/workflows/"
+
+@doc """
+NEW: The address the workflows have now.
+"""
 NEW = "pleme-io/flows/.github/workflows/"
+
+@doc """
+SELF: The repositories that are never changed.
+"""
 SELF = %w[substrate flows]
 
 @doc """
@@ -181,6 +192,9 @@ def local(mode, flows, out, roots)
   end
 end
 
+@doc """
+MESSAGE: The message of the commit that moves a repository.
+"""
 MESSAGE = join_lines(
   [
     "ci: call the reusable flows from pleme-io/flows",
